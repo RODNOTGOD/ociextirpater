@@ -119,6 +119,7 @@ class config:
                                 "ag",
                                 "identity",
                                 "identitydomain",
+                                "secrets",
                                 "kms",
                                 "consoledashboards",
                                 "compartments",
@@ -151,7 +152,7 @@ class config:
         parser.add_argument('-skip_delete_compartment', action='store_true', default=False, dest='skip_delete_compartment', help='Skip Deleting the compartment at the end')
         parser.add_argument("-rg", dest='regions', help="Regions to delete comma separated (defaults to all subscribed regions)")
         parser.add_argument("-c", dest='compartment', action="append", help="top level compartment id to delete")
-        parser.add_argument("-o", dest="objects",help="Object catagories to work on. See docs for info")
+        parser.add_argument("-o", dest="objects",help="Object categories to work on. See docs for info")
         parser.add_argument("-t", dest="threads",default=-1, type=int, help="Number of threads")
         parser.add_argument("--junkyard", dest="junkyard", help="Where to move things that cannot be immediately deleted but must instead be scheduled for deletion. e.g. KMS Vaults")
         cmd = parser.parse_args()
@@ -418,7 +419,7 @@ class config:
 
 
 
-        # cmd.objects should really be catagories. But that ship has sailed
+        # cmd.objects should really be categories. But that ship has sailed
         if cmd.objects:
             catsToDelete = []
 

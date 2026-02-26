@@ -78,7 +78,7 @@ Check out my blog post at
 ```
 usage: ociextirpate.py [-h] [-cf CONFIG_FILE] [-cp CONFIG_PROFILE] [-ip] [-dt] [-log LOG_FILE] [-force]
                        [-debug] [-skip_tagged SKIP_TAGGED] [-skip_delete_compartment] [-rg REGIONS]
-                       [-c COMPARTMENT] [-o OBJECTS] [-t THREADS]
+                       [-c COMPARTMENT] [-o OBJECTS] [-t THREADS] [--junkyard JUNKYARD]
 
 options:
   -h, --help            show this help message and exit
@@ -95,8 +95,10 @@ options:
                         Skip Deleting the compartment at the end
   -rg REGIONS           Regions to delete comma separated (defaults to all subscribed regions)
   -c COMPARTMENT        top level compartment id to delete
-  -o OBJECTS            Object catagories to work on. See docs for info
+  -o OBJECTS            Object categories to work on. See docs for info
   -t THREADS            Number of threads
+  --junkyard JUNKYARD   Where to move things that cannot be immediately deleted but must instead be scheduled for deletion. e.g. KMS
+                        Vaults
   ```
 
 ### A Note About Threading
@@ -160,6 +162,23 @@ You can adjust this behavior by editing `ociextirpater/ociclients/compartments.p
 This is generally not an issue for me and my team because we have this script running as a regularly scheduled job.
 Even if we delete only 2 compartments each day eventually every empty compartment is removed. Or as they say "it'll
 just work itself out naturally".
+
+#### Vault and Secrets
+
+OCI's Key Management Vaults and the Secrets they contain are a little special because you cannot delete a vault that still
+holds secrets.  When we added support for vaults/secrets we treated them differently from most other object types:
+
+* the script will move any vaults (and their secrets) out of the target compartment and into a designated **junkyard**
+  compartment.  That makes it possible for the original compartment to be deleted cleanly even if the vaults inside
+  cannot be removed immediately.
+* once a vault is relocated the normal vault‑and‑secret cleanup logic can run in the junkyard.  the vault itself will be
+  scheduled for deletion there, and the associated secrets are removed first so the vault deletion eventually succeeds.
+
+You set the junkyard compartment with the `--junkyard` command line option; any resource types that can't be destroyed
+in‑place (vaults being the canonical example) are simply re‑homed there and handled later.  This lets extirpater keep
+plugging away at the original compartment without getting stuck on the vault/secret dependency cycle.
+
+
 
 
 ## Inspiration
